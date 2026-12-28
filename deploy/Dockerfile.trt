@@ -1,0 +1,27 @@
+# Production NVIDIA NGC TensorRT Container for JEPA Edge Deployment
+# Build:
+#   docker build -f deploy/Dockerfile.trt -t trt-jepa-edge:latest .
+# Run on NVIDIA GPU / Jetson host:
+#   docker run --gpus all --rm -v "$PWD/artifacts:/workspace/artifacts" trt-jepa-edge:latest \
+#     ./deploy/build_trt_engines.sh artifacts/onnx artifacts/engines fp16
+
+ARG TRT_IMAGE=nvcr.io/nvidia/tensorrt:25.03-py3
+FROM ${TRT_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /workspace
+
+COPY pyproject.toml requirements.txt README.md LICENSE ./
+COPY src ./src
+COPY scripts ./scripts
+COPY deploy ./deploy
+
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch onnx onnxruntime numpy scipy matplotlib && \
+    pip install --no-cache-dir -e . --no-deps && \
+    chmod +x deploy/build_trt_engines.sh
+
+CMD ["python3", "scripts/run_experiments.py"]

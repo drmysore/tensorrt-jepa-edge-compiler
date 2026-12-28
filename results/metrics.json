@@ -1,0 +1,1094 @@
+{
+  "environment": {
+    "execution_mode": "CPU (1-thread pinned; TensorRT GPU plans validated in dry-run mode)",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "python_version": "3.12.16",
+    "torch_version": "2.16.0+cu132",
+    "onnx_version": "1.24.0",
+    "onnxruntime_version": "1.32.0",
+    "ort_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "cuda_available": false,
+    "num_threads": 1,
+    "total_experiment_seconds": 51.5
+  },
+  "model": {
+    "architecture": "ConvBNReLU VisionEncoder (3x32x32 -> 64) + ResidualMLP ActionPredictor (64+2 -> 64)",
+    "parameter_counts": {
+      "encoder": 336152,
+      "predictor": 247552,
+      "total_deploy": 583704
+    },
+    "training": {
+      "epochs": 16,
+      "train_seconds": 42.11,
+      "final_pred_loss": 0.07435,
+      "final_var_loss": 0.08858,
+      "final_cov_loss": 3.62596,
+      "fp32_heldout_probe": {
+        "r2_overall": 0.85925,
+        "r2_position": 0.94847,
+        "r2_velocity": 0.77004,
+        "mse": 0.01841
+      }
+    }
+  },
+  "ort_quantization_artifacts": {
+    "encoder_dynamic_int8": {
+      "input_path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_fp32.onnx",
+      "output_path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_int8_dynamic.onnx",
+      "input_mb": 1.2833,
+      "output_mb": 0.334,
+      "compression_ratio": 3.843,
+      "num_nodes": 55
+    },
+    "predictor_dynamic_int8": {
+      "input_path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_fp32.onnx",
+      "output_path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_int8_dynamic.onnx",
+      "input_mb": 0.9475,
+      "output_mb": 0.2531,
+      "compression_ratio": 3.744,
+      "num_nodes": 60
+    },
+    "encoder_static_qdq_int8": {
+      "input_path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_fp32.onnx",
+      "output_path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_int8_static_qdq.onnx",
+      "input_mb": 1.2833,
+      "output_mb": 0.3416,
+      "compression_ratio": 3.757,
+      "num_nodes": 43,
+      "calibration_batches": 8
+    },
+    "predictor_static_qdq_int8": {
+      "input_path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_fp32.onnx",
+      "output_path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_int8_static_qdq.onnx",
+      "input_mb": 0.9475,
+      "output_mb": 0.2754,
+      "compression_ratio": 3.44,
+      "num_nodes": 69,
+      "calibration_batches": 8
+    }
+  },
+  "benchmark": {
+    "exports": {
+      "encoder_raw": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_raw.onnx",
+        "file_size_bytes": 1352597,
+        "file_size_mb": 1.2899,
+        "num_nodes": 20,
+        "num_initializers": 29,
+        "op_counts": {
+          "BatchNormalization": 5,
+          "Conv": 5,
+          "Flatten": 1,
+          "Gemm": 2,
+          "GlobalAveragePool": 1,
+          "Relu": 6
+        },
+        "input_names": [
+          "obs"
+        ],
+        "output_names": [
+          "latent"
+        ],
+        "has_unfused_batchnorm": true
+      },
+      "encoder_fp32_dynamic": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_fp32.onnx",
+        "file_size_bytes": 1345599,
+        "file_size_mb": 1.2833,
+        "num_nodes": 15,
+        "num_initializers": 14,
+        "op_counts": {
+          "Conv": 5,
+          "Flatten": 1,
+          "Gemm": 2,
+          "GlobalAveragePool": 1,
+          "Relu": 6
+        },
+        "input_names": [
+          "obs"
+        ],
+        "output_names": [
+          "latent"
+        ],
+        "has_unfused_batchnorm": false
+      },
+      "encoder_fp32_static_b1": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/encoder_static_b1.onnx",
+        "file_size_bytes": 1345579,
+        "file_size_mb": 1.2832,
+        "num_nodes": 15,
+        "num_initializers": 14,
+        "op_counts": {
+          "Conv": 5,
+          "Flatten": 1,
+          "Gemm": 2,
+          "GlobalAveragePool": 1,
+          "Relu": 6
+        },
+        "input_names": [
+          "obs"
+        ],
+        "output_names": [
+          "latent"
+        ],
+        "has_unfused_batchnorm": false
+      },
+      "predictor_raw": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_raw.onnx",
+        "file_size_bytes": 993495,
+        "file_size_mb": 0.9475,
+        "num_nodes": 23,
+        "num_initializers": 16,
+        "op_counts": {
+          "Add": 4,
+          "Concat": 1,
+          "Constant": 3,
+          "Gemm": 8,
+          "Mul": 3,
+          "Relu": 4
+        },
+        "input_names": [
+          "z_t",
+          "action_t"
+        ],
+        "output_names": [
+          "z_next"
+        ],
+        "has_unfused_batchnorm": false
+      },
+      "predictor_fp32_dynamic": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_fp32.onnx",
+        "file_size_bytes": 993495,
+        "file_size_mb": 0.9475,
+        "num_nodes": 23,
+        "num_initializers": 16,
+        "op_counts": {
+          "Add": 4,
+          "Concat": 1,
+          "Constant": 3,
+          "Gemm": 8,
+          "Mul": 3,
+          "Relu": 4
+        },
+        "input_names": [
+          "z_t",
+          "action_t"
+        ],
+        "output_names": [
+          "z_next"
+        ],
+        "has_unfused_batchnorm": false
+      },
+      "predictor_fp32_static_b1": {
+        "path": "/tmp/trt_jepa_build_7e7_nzhe/predictor_static_b1.onnx",
+        "file_size_bytes": 993465,
+        "file_size_mb": 0.9474,
+        "num_nodes": 23,
+        "num_initializers": 16,
+        "op_counts": {
+          "Add": 4,
+          "Concat": 1,
+          "Constant": 3,
+          "Gemm": 8,
+          "Mul": 3,
+          "Relu": 4
+        },
+        "input_names": [
+          "z_t",
+          "action_t"
+        ],
+        "output_names": [
+          "z_next"
+        ],
+        "has_unfused_batchnorm": false
+      }
+    },
+    "fusion": {
+      "encoder": {
+        "component": "encoder",
+        "raw_nodes": 20,
+        "optimized_nodes": 10,
+        "nodes_eliminated": 10,
+        "reduction_pct": 50.0,
+        "raw_op_counts": {
+          "BatchNormalization": 5,
+          "Conv": 5,
+          "Flatten": 1,
+          "Gemm": 2,
+          "GlobalAveragePool": 1,
+          "Relu": 6
+        },
+        "optimized_op_counts": {
+          "Conv": 5,
+          "Flatten": 1,
+          "FusedGemm": 1,
+          "Gemm": 1,
+          "GlobalAveragePool": 1,
+          "ReorderOutput": 1
+        }
+      },
+      "predictor": {
+        "component": "predictor",
+        "raw_nodes": 23,
+        "optimized_nodes": 16,
+        "nodes_eliminated": 7,
+        "reduction_pct": 30.43,
+        "raw_op_counts": {
+          "Add": 4,
+          "Concat": 1,
+          "Constant": 3,
+          "Gemm": 8,
+          "Mul": 3,
+          "Relu": 4
+        },
+        "optimized_op_counts": {
+          "Add": 4,
+          "Concat": 1,
+          "FusedGemm": 4,
+          "Gemm": 4,
+          "Mul": 3
+        }
+      }
+    },
+    "parity": {
+      "encoder_b1": {
+        "max_abs_err": 1.0132789611816406e-06,
+        "mean_abs_err": 3.814348019659519e-07,
+        "cosine_sim": 0.999999999999967,
+        "passed": true,
+        "atol": 0.0001
+      },
+      "encoder_b8": {
+        "max_abs_err": 1.6689300537109375e-06,
+        "mean_abs_err": 3.069544618483633e-07,
+        "cosine_sim": 0.9999999999999748,
+        "passed": true,
+        "atol": 0.0001
+      },
+      "predictor_b1": {
+        "max_abs_err": 2.384185791015625e-07,
+        "mean_abs_err": 8.131610229611397e-08,
+        "cosine_sim": 0.9999999999999837,
+        "passed": true,
+        "atol": 0.0001
+      },
+      "predictor_b8": {
+        "max_abs_err": 5.960464477539062e-07,
+        "mean_abs_err": 2.059823600575328e-08,
+        "cosine_sim": 0.9999999999999963,
+        "passed": true,
+        "atol": 0.0001
+      }
+    },
+    "latencies": [
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "encoder",
+        "batch_size": 1,
+        "p50_ms": 0.9887,
+        "p95_ms": 1.2035,
+        "p99_ms": 1.3378,
+        "mean_ms": 1.0099,
+        "fps": 1011.5,
+        "batches_per_sec": 1011.5
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "predictor",
+        "batch_size": 1,
+        "p50_ms": 0.277,
+        "p95_ms": 0.4036,
+        "p99_ms": 0.435,
+        "mean_ms": 0.3016,
+        "fps": 3610.6,
+        "batches_per_sec": 3610.6
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "jepa_step",
+        "batch_size": 1,
+        "p50_ms": 1.3362,
+        "p95_ms": 1.797,
+        "p99_ms": 2.5922,
+        "mean_ms": 1.4057,
+        "fps": 748.4,
+        "batches_per_sec": 748.4
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "encoder",
+        "batch_size": 1,
+        "p50_ms": 0.6211,
+        "p95_ms": 0.9908,
+        "p99_ms": 1.0286,
+        "mean_ms": 0.6654,
+        "fps": 1610.0,
+        "batches_per_sec": 1610.0
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "predictor",
+        "batch_size": 1,
+        "p50_ms": 0.1492,
+        "p95_ms": 0.2146,
+        "p99_ms": 0.2295,
+        "mean_ms": 0.1609,
+        "fps": 6702.1,
+        "batches_per_sec": 6702.1
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "jepa_step",
+        "batch_size": 1,
+        "p50_ms": 0.7977,
+        "p95_ms": 1.0607,
+        "p99_ms": 1.191,
+        "mean_ms": 0.8199,
+        "fps": 1253.6,
+        "batches_per_sec": 1253.6
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "encoder",
+        "batch_size": 1,
+        "p50_ms": 0.3038,
+        "p95_ms": 0.3737,
+        "p99_ms": 0.3994,
+        "mean_ms": 0.3239,
+        "fps": 3291.8,
+        "batches_per_sec": 3291.8
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "predictor",
+        "batch_size": 1,
+        "p50_ms": 0.0758,
+        "p95_ms": 0.1526,
+        "p99_ms": 0.2437,
+        "mean_ms": 0.0916,
+        "fps": 13190.2,
+        "batches_per_sec": 13190.2
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "jepa_step",
+        "batch_size": 1,
+        "p50_ms": 0.4447,
+        "p95_ms": 0.4734,
+        "p99_ms": 0.4835,
+        "mean_ms": 0.4287,
+        "fps": 2248.7,
+        "batches_per_sec": 2248.7
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "encoder",
+        "batch_size": 1,
+        "p50_ms": 0.1655,
+        "p95_ms": 0.4619,
+        "p99_ms": 0.4942,
+        "mean_ms": 0.2123,
+        "fps": 6041.3,
+        "batches_per_sec": 6041.3
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "predictor",
+        "batch_size": 1,
+        "p50_ms": 0.0727,
+        "p95_ms": 0.1286,
+        "p99_ms": 0.1525,
+        "mean_ms": 0.0815,
+        "fps": 13755.9,
+        "batches_per_sec": 13755.9
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "jepa_step",
+        "batch_size": 1,
+        "p50_ms": 0.2574,
+        "p95_ms": 0.333,
+        "p99_ms": 0.4134,
+        "mean_ms": 0.2816,
+        "fps": 3885.2,
+        "batches_per_sec": 3885.2
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "encoder",
+        "batch_size": 1,
+        "p50_ms": 0.1079,
+        "p95_ms": 0.1778,
+        "p99_ms": 0.1968,
+        "mean_ms": 0.1215,
+        "fps": 9268.6,
+        "batches_per_sec": 9268.6
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "predictor",
+        "batch_size": 1,
+        "p50_ms": 0.0627,
+        "p95_ms": 0.1156,
+        "p99_ms": 0.1371,
+        "mean_ms": 0.0704,
+        "fps": 15937.3,
+        "batches_per_sec": 15937.3
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "jepa_step",
+        "batch_size": 1,
+        "p50_ms": 0.1918,
+        "p95_ms": 0.2829,
+        "p99_ms": 0.2894,
+        "mean_ms": 0.211,
+        "fps": 5214.7,
+        "batches_per_sec": 5214.7
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "encoder",
+        "batch_size": 8,
+        "p50_ms": 2.5955,
+        "p95_ms": 2.819,
+        "p99_ms": 2.9704,
+        "mean_ms": 2.6077,
+        "fps": 3082.3,
+        "batches_per_sec": 385.3
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "predictor",
+        "batch_size": 8,
+        "p50_ms": 0.4537,
+        "p95_ms": 0.5086,
+        "p99_ms": 0.6916,
+        "mean_ms": 0.4434,
+        "fps": 17633.5,
+        "batches_per_sec": 2204.2
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "jepa_step",
+        "batch_size": 8,
+        "p50_ms": 3.071,
+        "p95_ms": 3.1934,
+        "p99_ms": 3.2729,
+        "mean_ms": 3.078,
+        "fps": 2605.0,
+        "batches_per_sec": 325.6
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "encoder",
+        "batch_size": 8,
+        "p50_ms": 1.9896,
+        "p95_ms": 2.0694,
+        "p99_ms": 2.104,
+        "mean_ms": 1.9923,
+        "fps": 4021.0,
+        "batches_per_sec": 502.6
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "predictor",
+        "batch_size": 8,
+        "p50_ms": 0.2864,
+        "p95_ms": 0.3736,
+        "p99_ms": 0.3854,
+        "mean_ms": 0.3026,
+        "fps": 27934.0,
+        "batches_per_sec": 3491.8
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "jepa_step",
+        "batch_size": 8,
+        "p50_ms": 2.3287,
+        "p95_ms": 2.4485,
+        "p99_ms": 2.4781,
+        "mean_ms": 2.32,
+        "fps": 3435.5,
+        "batches_per_sec": 429.4
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "encoder",
+        "batch_size": 8,
+        "p50_ms": 2.0029,
+        "p95_ms": 2.0485,
+        "p99_ms": 2.0546,
+        "mean_ms": 1.9969,
+        "fps": 3994.2,
+        "batches_per_sec": 499.3
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "predictor",
+        "batch_size": 8,
+        "p50_ms": 0.1217,
+        "p95_ms": 0.1842,
+        "p99_ms": 0.2031,
+        "mean_ms": 0.1349,
+        "fps": 65750.5,
+        "batches_per_sec": 8218.8
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "jepa_step",
+        "batch_size": 8,
+        "p50_ms": 2.1803,
+        "p95_ms": 2.2323,
+        "p99_ms": 2.2644,
+        "mean_ms": 2.1766,
+        "fps": 3669.1,
+        "batches_per_sec": 458.6
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "encoder",
+        "batch_size": 8,
+        "p50_ms": 0.8637,
+        "p95_ms": 0.9411,
+        "p99_ms": 1.0032,
+        "mean_ms": 0.8773,
+        "fps": 9262.1,
+        "batches_per_sec": 1157.8
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "predictor",
+        "batch_size": 8,
+        "p50_ms": 0.1204,
+        "p95_ms": 0.2068,
+        "p99_ms": 0.2307,
+        "mean_ms": 0.1361,
+        "fps": 66446.6,
+        "batches_per_sec": 8305.8
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "jepa_step",
+        "batch_size": 8,
+        "p50_ms": 1.0212,
+        "p95_ms": 1.1677,
+        "p99_ms": 1.2257,
+        "mean_ms": 1.0508,
+        "fps": 7834.1,
+        "batches_per_sec": 979.3
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "encoder",
+        "batch_size": 8,
+        "p50_ms": 0.6357,
+        "p95_ms": 0.6964,
+        "p99_ms": 0.7284,
+        "mean_ms": 0.6296,
+        "fps": 12585.1,
+        "batches_per_sec": 1573.1
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "predictor",
+        "batch_size": 8,
+        "p50_ms": 0.1052,
+        "p95_ms": 0.1943,
+        "p99_ms": 0.2255,
+        "mean_ms": 0.1203,
+        "fps": 76063.7,
+        "batches_per_sec": 9508.0
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "jepa_step",
+        "batch_size": 8,
+        "p50_ms": 0.7729,
+        "p95_ms": 0.8468,
+        "p99_ms": 0.8725,
+        "mean_ms": 0.7791,
+        "fps": 10350.2,
+        "batches_per_sec": 1293.8
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "encoder",
+        "batch_size": 32,
+        "p50_ms": 6.199,
+        "p95_ms": 6.9772,
+        "p99_ms": 11.1206,
+        "mean_ms": 6.5398,
+        "fps": 5162.1,
+        "batches_per_sec": 161.3
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "predictor",
+        "batch_size": 32,
+        "p50_ms": 0.6595,
+        "p95_ms": 0.712,
+        "p99_ms": 0.7269,
+        "mean_ms": 0.6508,
+        "fps": 48524.0,
+        "batches_per_sec": 1516.4
+      },
+      {
+        "backend": "pytorch_eager_fp32",
+        "component": "jepa_step",
+        "batch_size": 32,
+        "p50_ms": 7.0004,
+        "p95_ms": 7.122,
+        "p99_ms": 7.184,
+        "mean_ms": 6.9964,
+        "fps": 4571.1,
+        "batches_per_sec": 142.8
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "encoder",
+        "batch_size": 32,
+        "p50_ms": 5.399,
+        "p95_ms": 5.5931,
+        "p99_ms": 5.6826,
+        "mean_ms": 5.4163,
+        "fps": 5927.0,
+        "batches_per_sec": 185.2
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "predictor",
+        "batch_size": 32,
+        "p50_ms": 0.5383,
+        "p95_ms": 0.6232,
+        "p99_ms": 0.6582,
+        "mean_ms": 0.5242,
+        "fps": 59443.0,
+        "batches_per_sec": 1857.6
+      },
+      {
+        "backend": "torchscript_traced_fp32",
+        "component": "jepa_step",
+        "batch_size": 32,
+        "p50_ms": 5.9528,
+        "p95_ms": 6.7498,
+        "p99_ms": 6.8928,
+        "mean_ms": 6.0502,
+        "fps": 5375.6,
+        "batches_per_sec": 168.0
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "encoder",
+        "batch_size": 32,
+        "p50_ms": 7.7864,
+        "p95_ms": 7.8975,
+        "p99_ms": 7.9329,
+        "mean_ms": 7.8108,
+        "fps": 4109.7,
+        "batches_per_sec": 128.4
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "predictor",
+        "batch_size": 32,
+        "p50_ms": 0.316,
+        "p95_ms": 0.3811,
+        "p99_ms": 0.3845,
+        "mean_ms": 0.3345,
+        "fps": 101271.6,
+        "batches_per_sec": 3164.7
+      },
+      {
+        "backend": "ort_unoptimized_fp32",
+        "component": "jepa_step",
+        "batch_size": 32,
+        "p50_ms": 8.24,
+        "p95_ms": 8.4267,
+        "p99_ms": 8.4655,
+        "mean_ms": 8.2661,
+        "fps": 3883.5,
+        "batches_per_sec": 121.4
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "encoder",
+        "batch_size": 32,
+        "p50_ms": 3.3279,
+        "p95_ms": 3.4317,
+        "p99_ms": 3.4909,
+        "mean_ms": 3.3304,
+        "fps": 9615.8,
+        "batches_per_sec": 300.5
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "predictor",
+        "batch_size": 32,
+        "p50_ms": 0.3362,
+        "p95_ms": 0.4138,
+        "p99_ms": 0.5419,
+        "mean_ms": 0.3466,
+        "fps": 95189.4,
+        "batches_per_sec": 2974.7
+      },
+      {
+        "backend": "ort_fused_fp32",
+        "component": "jepa_step",
+        "batch_size": 32,
+        "p50_ms": 3.6538,
+        "p95_ms": 3.8751,
+        "p99_ms": 3.8758,
+        "mean_ms": 3.6697,
+        "fps": 8758.1,
+        "batches_per_sec": 273.7
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "encoder",
+        "batch_size": 32,
+        "p50_ms": 2.3221,
+        "p95_ms": 2.4004,
+        "p99_ms": 2.4514,
+        "mean_ms": 2.3279,
+        "fps": 13780.6,
+        "batches_per_sec": 430.6
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "predictor",
+        "batch_size": 32,
+        "p50_ms": 0.2624,
+        "p95_ms": 0.3375,
+        "p99_ms": 0.3413,
+        "mean_ms": 0.2755,
+        "fps": 121956.8,
+        "batches_per_sec": 3811.1
+      },
+      {
+        "backend": "ort_quantized_int8",
+        "component": "jepa_step",
+        "batch_size": 32,
+        "p50_ms": 2.6122,
+        "p95_ms": 2.6794,
+        "p99_ms": 2.7162,
+        "mean_ms": 2.6176,
+        "fps": 12250.1,
+        "batches_per_sec": 382.8
+      }
+    ]
+  },
+  "quantization": {
+    "frontier": [
+      {
+        "scheme": "fp32",
+        "label": "FP32 (Baseline)",
+        "footprint_mb": 2.225,
+        "compression_ratio": 1.0,
+        "effective_bits_per_param": 32.0,
+        "latent_cosine_sim": 1.0,
+        "latent_l2_drift": 2e-06,
+        "latent_rel_l2_drift": 0.0,
+        "rollout_cosine_h1": 1.0,
+        "rollout_cosine_h5": 1.0,
+        "rollout_cosine_h10": 1.0,
+        "rollout_rel_l2_h1": 0.0,
+        "rollout_rel_l2_h5": 0.0,
+        "rollout_rel_l2_h10": 1e-06,
+        "probe_r2_overall": 0.85925,
+        "probe_r2_position": 0.94847,
+        "probe_r2_velocity": 0.77004,
+        "probe_r2_rollout_h5": 0.4819
+      },
+      {
+        "scheme": "fp16",
+        "label": "FP16 (W16A16)",
+        "footprint_mb": 1.1125,
+        "compression_ratio": 2.0,
+        "effective_bits_per_param": 16.0,
+        "latent_cosine_sim": 1.0,
+        "latent_l2_drift": 0.004495,
+        "latent_rel_l2_drift": 0.000602,
+        "rollout_cosine_h1": 1.0,
+        "rollout_cosine_h5": 1.0,
+        "rollout_cosine_h10": 0.999999,
+        "rollout_rel_l2_h1": 0.000604,
+        "rollout_rel_l2_h5": 0.000744,
+        "rollout_rel_l2_h10": 0.000974,
+        "probe_r2_overall": 0.85924,
+        "probe_r2_position": 0.9485,
+        "probe_r2_velocity": 0.76998,
+        "probe_r2_rollout_h5": 0.48176
+      },
+      {
+        "scheme": "fp8_e4m3_per_tensor",
+        "label": "FP8 E4M3 (Per-Tensor)",
+        "footprint_mb": 0.5583,
+        "compression_ratio": 3.985,
+        "effective_bits_per_param": 8.029,
+        "latent_cosine_sim": 0.998445,
+        "latent_l2_drift": 0.423126,
+        "latent_rel_l2_drift": 0.056217,
+        "rollout_cosine_h1": 0.997809,
+        "rollout_cosine_h5": 0.9973,
+        "rollout_cosine_h10": 0.994625,
+        "rollout_rel_l2_h1": 0.061735,
+        "rollout_rel_l2_h5": 0.073148,
+        "rollout_rel_l2_h10": 0.102615,
+        "probe_r2_overall": 0.83966,
+        "probe_r2_position": 0.94447,
+        "probe_r2_velocity": 0.73484,
+        "probe_r2_rollout_h5": 0.44397
+      },
+      {
+        "scheme": "fp8_e4m3_per_channel",
+        "label": "FP8 E4M3 (Per-Channel)",
+        "footprint_mb": 0.5659,
+        "compression_ratio": 3.932,
+        "effective_bits_per_param": 8.139,
+        "latent_cosine_sim": 0.998231,
+        "latent_l2_drift": 0.459203,
+        "latent_rel_l2_drift": 0.061164,
+        "rollout_cosine_h1": 0.997639,
+        "rollout_cosine_h5": 0.996787,
+        "rollout_cosine_h10": 0.994808,
+        "rollout_rel_l2_h1": 0.065428,
+        "rollout_rel_l2_h5": 0.078674,
+        "rollout_rel_l2_h10": 0.098335,
+        "probe_r2_overall": 0.84091,
+        "probe_r2_position": 0.94008,
+        "probe_r2_velocity": 0.74175,
+        "probe_r2_rollout_h5": 0.44942
+      },
+      {
+        "scheme": "int8_sym_per_channel",
+        "label": "INT8 (Sym W / Asym A)",
+        "footprint_mb": 0.5659,
+        "compression_ratio": 3.932,
+        "effective_bits_per_param": 8.139,
+        "latent_cosine_sim": 0.999814,
+        "latent_l2_drift": 0.147757,
+        "latent_rel_l2_drift": 0.019748,
+        "rollout_cosine_h1": 0.999873,
+        "rollout_cosine_h5": 0.999677,
+        "rollout_cosine_h10": 0.999391,
+        "rollout_rel_l2_h1": 0.015515,
+        "rollout_rel_l2_h5": 0.023311,
+        "rollout_rel_l2_h10": 0.032833,
+        "probe_r2_overall": 0.85926,
+        "probe_r2_position": 0.94781,
+        "probe_r2_velocity": 0.77071,
+        "probe_r2_rollout_h5": 0.4716
+      },
+      {
+        "scheme": "int8_asym_per_tensor",
+        "label": "INT8 (Asym Per-Tensor)",
+        "footprint_mb": 0.5583,
+        "compression_ratio": 3.985,
+        "effective_bits_per_param": 8.029,
+        "latent_cosine_sim": 0.99981,
+        "latent_l2_drift": 0.155869,
+        "latent_rel_l2_drift": 0.020825,
+        "rollout_cosine_h1": 0.99973,
+        "rollout_cosine_h5": 0.999531,
+        "rollout_cosine_h10": 0.99896,
+        "rollout_rel_l2_h1": 0.023292,
+        "rollout_rel_l2_h5": 0.030688,
+        "rollout_rel_l2_h10": 0.04347,
+        "probe_r2_overall": 0.85931,
+        "probe_r2_position": 0.94712,
+        "probe_r2_velocity": 0.77151,
+        "probe_r2_rollout_h5": 0.48731
+      },
+      {
+        "scheme": "nvfp4_w4a8",
+        "label": "NVFP4 W4A8 (Block-16 FP8 Scale)",
+        "footprint_mb": 0.3157,
+        "compression_ratio": 7.047,
+        "effective_bits_per_param": 4.541,
+        "latent_cosine_sim": 0.898806,
+        "latent_l2_drift": 3.48567,
+        "latent_rel_l2_drift": 0.461835,
+        "rollout_cosine_h1": 0.901085,
+        "rollout_cosine_h5": 0.855719,
+        "rollout_cosine_h10": 0.806794,
+        "rollout_rel_l2_h1": 0.447927,
+        "rollout_rel_l2_h5": 0.496485,
+        "rollout_rel_l2_h10": 0.542705,
+        "probe_r2_overall": 0.51021,
+        "probe_r2_position": 0.6862,
+        "probe_r2_velocity": 0.33422,
+        "probe_r2_rollout_h5": 0.27361
+      },
+      {
+        "scheme": "nvfp4_w4a4",
+        "label": "NVFP4 W4A4 (Blackwell E2M1)",
+        "footprint_mb": 0.3157,
+        "compression_ratio": 7.047,
+        "effective_bits_per_param": 4.541,
+        "latent_cosine_sim": 0.886143,
+        "latent_l2_drift": 3.546552,
+        "latent_rel_l2_drift": 0.469449,
+        "rollout_cosine_h1": 0.899711,
+        "rollout_cosine_h5": 0.856062,
+        "rollout_cosine_h10": 0.805368,
+        "rollout_rel_l2_h1": 0.444308,
+        "rollout_rel_l2_h5": 0.496925,
+        "rollout_rel_l2_h10": 0.546094,
+        "probe_r2_overall": 0.55718,
+        "probe_r2_position": 0.72896,
+        "probe_r2_velocity": 0.3854,
+        "probe_r2_rollout_h5": 0.26965
+      },
+      {
+        "scheme": "ort_static_int8",
+        "label": "ORT Static QDQ INT8 (Real)",
+        "footprint_mb": 0.617,
+        "compression_ratio": 3.606,
+        "effective_bits_per_param": 8.874,
+        "latent_cosine_sim": 0.99975,
+        "latent_l2_drift": 0.165807,
+        "latent_rel_l2_drift": 0.021804,
+        "rollout_cosine_h1": 0.999571,
+        "rollout_cosine_h5": 0.997808,
+        "rollout_cosine_h10": 0.995717,
+        "rollout_rel_l2_h1": 0.028001,
+        "rollout_rel_l2_h5": 0.058451,
+        "rollout_rel_l2_h10": 0.088353,
+        "probe_r2_overall": 0.85492,
+        "probe_r2_position": 0.94732,
+        "probe_r2_velocity": 0.76251,
+        "probe_r2_rollout_h5": 0.46399
+      }
+    ],
+    "layer_sensitivity_nvfp4": [
+      {
+        "layer": "encoder.stem.0.conv",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.898084,
+        "step_l2_drift": 3.139088,
+        "step_rel_l2_drift": 0.437211
+      },
+      {
+        "layer": "encoder.head.3",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.996241,
+        "step_l2_drift": 0.646792,
+        "step_rel_l2_drift": 0.088207
+      },
+      {
+        "layer": "predictor.in_proj",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.998878,
+        "step_l2_drift": 0.337095,
+        "step_rel_l2_drift": 0.045103
+      },
+      {
+        "layer": "encoder.head.1",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999066,
+        "step_l2_drift": 0.329813,
+        "step_rel_l2_drift": 0.044722
+      },
+      {
+        "layer": "encoder.stem.1.conv",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999287,
+        "step_l2_drift": 0.254016,
+        "step_rel_l2_drift": 0.035466
+      },
+      {
+        "layer": "encoder.stem.2.conv",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999532,
+        "step_l2_drift": 0.225794,
+        "step_rel_l2_drift": 0.031148
+      },
+      {
+        "layer": "encoder.stem.4.conv",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.99972,
+        "step_l2_drift": 0.172515,
+        "step_rel_l2_drift": 0.024053
+      },
+      {
+        "layer": "encoder.stem.3.conv",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999822,
+        "step_l2_drift": 0.151757,
+        "step_rel_l2_drift": 0.020979
+      },
+      {
+        "layer": "predictor.out_proj",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999786,
+        "step_l2_drift": 0.148989,
+        "step_rel_l2_drift": 0.020314
+      },
+      {
+        "layer": "predictor.blocks.2.fc1",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999951,
+        "step_l2_drift": 0.070163,
+        "step_rel_l2_drift": 0.009538
+      },
+      {
+        "layer": "predictor.blocks.1.fc1",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999969,
+        "step_l2_drift": 0.050816,
+        "step_rel_l2_drift": 0.006974
+      },
+      {
+        "layer": "predictor.blocks.2.fc2",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999982,
+        "step_l2_drift": 0.041277,
+        "step_rel_l2_drift": 0.005537
+      },
+      {
+        "layer": "predictor.blocks.0.fc1",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999985,
+        "step_l2_drift": 0.039048,
+        "step_rel_l2_drift": 0.005237
+      },
+      {
+        "layer": "predictor.blocks.1.fc2",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999989,
+        "step_l2_drift": 0.030433,
+        "step_rel_l2_drift": 0.004117
+      },
+      {
+        "layer": "predictor.blocks.0.fc2",
+        "scheme": "nvfp4_w4a4",
+        "step_cosine_sim": 0.999996,
+        "step_l2_drift": 0.019242,
+        "step_rel_l2_drift": 0.00256
+      }
+    ]
+  },
+  "tensorrt_gpu_deployment_plans": {
+    "fp16": {
+      "encoder": "trtexec --onnx=artifacts/onnx/encoder_fp32.onnx --saveEngine=artifacts/engines/encoder_fp16.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp16 --useCudaGraph --minShapes=obs:1x3x32x32 --optShapes=obs:8x3x32x32 --maxShapes=obs:32x3x32x32 --warmUp=500 --iterations=200 --avgRuns=50",
+      "predictor": "trtexec --onnx=artifacts/onnx/predictor_fp32.onnx --saveEngine=artifacts/engines/predictor_fp16.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp16 --useCudaGraph --minShapes=z_t:1x64,action_t:1x2 --optShapes=z_t:8x64,action_t:8x2 --maxShapes=z_t:32x64,action_t:32x2 --warmUp=500 --iterations=200 --avgRuns=50"
+    },
+    "int8": {
+      "encoder": "trtexec --onnx=artifacts/onnx/encoder_fp32.onnx --saveEngine=artifacts/engines/encoder_int8.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp16 --int8 --calib=jepa_int8.calib --useCudaGraph --minShapes=obs:1x3x32x32 --optShapes=obs:8x3x32x32 --maxShapes=obs:32x3x32x32 --warmUp=500 --iterations=200 --avgRuns=50",
+      "predictor": "trtexec --onnx=artifacts/onnx/predictor_fp32.onnx --saveEngine=artifacts/engines/predictor_int8.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp16 --int8 --calib=jepa_int8.calib --useCudaGraph --minShapes=z_t:1x64,action_t:1x2 --optShapes=z_t:8x64,action_t:8x2 --maxShapes=z_t:32x64,action_t:32x2 --warmUp=500 --iterations=200 --avgRuns=50"
+    },
+    "fp8": {
+      "encoder": "trtexec --onnx=artifacts/onnx/encoder_fp32.onnx --saveEngine=artifacts/engines/encoder_fp8.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp8 --fp16 --useCudaGraph --minShapes=obs:1x3x32x32 --optShapes=obs:8x3x32x32 --maxShapes=obs:32x3x32x32 --warmUp=500 --iterations=200 --avgRuns=50",
+      "predictor": "trtexec --onnx=artifacts/onnx/predictor_fp32.onnx --saveEngine=artifacts/engines/predictor_fp8.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp8 --fp16 --useCudaGraph --minShapes=z_t:1x64,action_t:1x2 --optShapes=z_t:8x64,action_t:8x2 --maxShapes=z_t:32x64,action_t:32x2 --warmUp=500 --iterations=200 --avgRuns=50"
+    },
+    "nvfp4": {
+      "encoder": "trtexec --onnx=artifacts/onnx/encoder_fp32.onnx --saveEngine=artifacts/engines/encoder_nvfp4.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp4 --fp16 --useCudaGraph --minShapes=obs:1x3x32x32 --optShapes=obs:8x3x32x32 --maxShapes=obs:32x3x32x32 --warmUp=500 --iterations=200 --avgRuns=50",
+      "predictor": "trtexec --onnx=artifacts/onnx/predictor_fp32.onnx --saveEngine=artifacts/engines/predictor_nvfp4.engine --memPoolSize=workspace:1024MiB --builderOptimizationLevel=4 --fp4 --fp16 --useCudaGraph --minShapes=z_t:1x64,action_t:1x2 --optShapes=z_t:8x64,action_t:8x2 --maxShapes=z_t:32x64,action_t:32x2 --warmUp=500 --iterations=200 --avgRuns=50"
+    }
+  }
+}

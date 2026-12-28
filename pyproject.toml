@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tensorrt-jepa-edge-compiler"
+version = "0.1.0"
+description = "TensorRT & ONNX Edge Compiler, Quantization Suite (FP16/FP8/INT8/NVFP4), and Sub-5ms Benchmark Toolkit for Real-Time JEPA World Models."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+  { name = "drmysore", email = "drmysore@users.noreply.github.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.1",
+  "onnx>=1.16",
+  "onnxruntime>=1.18",
+  "numpy>=1.24",
+  "scipy>=1.11",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+]
+
+[project.urls]
+Homepage = "https://github.com/drmysore/tensorrt-jepa-edge-compiler"
+Repository = "https://github.com/drmysore/tensorrt-jepa-edge-compiler"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
